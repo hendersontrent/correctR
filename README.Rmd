@@ -10,8 +10,6 @@ output:
 <h1 align="center"><em>correctR</em>: Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples</h1>
 
 <p align="center">
-  <a href="https://zenodo.org/badge/latestdoi/578642033"><img src="https://zenodo.org/badge/578642033.svg" alt="DOI"/></a>
-  <a href="https://github.com/hendersontrent/correctR/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"/></a>
   <a href="https://hendersontrent.github.io/correctR/"><img src="https://img.shields.io/badge/docs-pkgdown-blue" alt="Documentation"/></a>
   <a href="https://cran.r-project.org/package=correctR"><img src="https://www.r-pkg.org/badges/version/correctR" alt="CRAN version"/></a>
   <a href="https://cran.r-project.org/package=correctR"><img src="https://cranlogs.r-pkg.org/badges/correctR" alt="CRAN downloads"/></a>
@@ -81,9 +79,3 @@ and, for the repeated $k$-fold correction:
 > R. R. Bouckaert and E. Frank.
 > [Evaluating the Replicability of Significance Tests for Comparing Learning Algorithms](https://doi.org/10.1007/978-3-540-24775-3_3).
 > _Advances in Knowledge Discovery and Data Mining (PAKDD 2004)_, Lecture Notes in Computer Science **3056** (2004).
-
-The software is archived on Zenodo: [10.5281/zenodo.7445136](https://doi.org/10.5281/zenodo.7445136).
-
-## License
-
-_correctR_ is licensed under the [MIT License](LICENSE.md).

@@ -32,18 +32,18 @@ resampled_ttest <- function(x, y, n, n1, n2, tailed = c("two", "one"), greater =
     stop("x and y should be numeric vectors of the same length.")
   }
 
-  if(!is.numeric(n) || !is.numeric(n1) || !is.numeric(n2) ||
-     length(n) != 1 || length(n1) != 1 || length(n2) != 1){
-    stop("n, n1, and n2 should all be integer scalars.")
-  }
-
   if(missing(n) || is.null(n)){
     n <- length(x)
     message("n argument missing. Using length(x) as default.")
   }
 
+  if(!is.numeric(n) || !is.numeric(n1) || !is.numeric(n2) ||
+     length(n) != 1 || length(n1) != 1 || length(n2) != 1){
+    stop("n, n1, and n2 should all be integer scalars.")
+  }
+
   if(tailed == "one"){
-    if(!greater %in% c("x", "y")){
+    if(is.null(greater) || length(greater) != 1 || !greater %in% c("x", "y")){
       stop("If tailed = 'one', greater must be either 'x' or 'y'")
     }
   }
@@ -60,7 +60,7 @@ resampled_ttest <- function(x, y, n, n1, n2, tailed = c("two", "one"), greater =
     }
   }
 
-  if(sum(d) == 0){
+  if(sum(d, na.rm = TRUE) == 0){
     tmp <- data.frame(statistic = 0, p.value = 1)
     return(tmp)
     } else{

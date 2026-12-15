@@ -7,7 +7,7 @@
 repkfold_ttest(data, n1, n2, k, r, tailed = c("two", "one"), greater = NULL)
 }
 \arguments{
-\item{data}{\code{data.frame} of values for model A and model B over repeated k-fold cross-validation. Four named columns are expected: \code{"model"}, \code{"values"}, \code{"k"}, and \code{"k"}}
+\item{data}{\code{data.frame} of values for model A and model B over repeated k-fold cross-validation. Four named columns are expected: \code{"model"}, \code{"values"}, \code{"k"}, and \code{"r"}}
 
 \item{n1}{\code{integer} denoting train set size}
 
@@ -15,7 +15,7 @@ repkfold_ttest(data, n1, n2, k, r, tailed = c("two", "one"), greater = NULL)
 
 \item{k}{\code{integer} denoting number of folds used in k-fold}
 
-\item{r}{\code{integer} denoting number of repeats per fold}
+\item{r}{\code{integer} denoting number of repeats of the k-fold procedure}
 
 \item{tailed}{\code{character} denoting whether to perform a two-tailed or one-tailed test. Can be one of \code{"two"} or \code{"one"}. Defaults to \code{"two"}}
 
@@ -27,14 +27,18 @@ repkfold_ttest(data, n1, n2, k, r, tailed = c("two", "one"), greater = NULL)
 \description{
 Compute correlated t-statistic and p-value for repeated k-fold cross-validated results
 }
+\details{
+Values are paired across the two models within each combination of \code{"k"} and \code{"r"}. For the two-tailed test, differences are taken as the first minus the second model label in sorted order (factor level order for factors), so the result does not depend on the row order of \code{data}.
+}
 \examples{
-tmp <- data.frame(model = rep(c(1, 2), each = 60),
-  values = c(stats::rnorm(60, mean = 0.6, sd = 0.1),
-  stats::rnorm(60, mean = 0.4, sd = 0.1)),
-  k = rep(c(1, 1, 2, 2), times = 15),
-  r = rep(c(1, 2), times = 30))
+# One value per model for each of 5 folds x 3 repeats
+tmp <- data.frame(model = rep(c(1, 2), each = 15),
+  values = c(stats::rnorm(15, mean = 0.6, sd = 0.1),
+  stats::rnorm(15, mean = 0.4, sd = 0.1)),
+  k = rep(rep(1:5, times = 3), times = 2),
+  r = rep(rep(1:3, each = 5), times = 2))
 
-repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 2, r = 2, tailed = "two")
+repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3, tailed = "two")
 
 }
 \references{

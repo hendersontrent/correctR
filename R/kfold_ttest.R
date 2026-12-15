@@ -2,7 +2,7 @@
 #' @importFrom stats var pt
 #' @param x \code{numeric} vector of values for model A
 #' @param y \code{numeric} vector of values for model B
-#' @param n \code{integer} denoting total sample size
+#' @param n \code{integer} denoting the number of resampled results, i.e., the number of paired values in \code{x} and \code{y} (usually \code{length(x)}). This is \emph{not} the dataset sample size
 #' @param k \code{integer} denoting number of folds used in k-fold
 #' @param tailed \code{character} denoting whether to perform a two-tailed or one-tailed test. Can be one of \code{"two"} or \code{"one"}. Defaults to \code{"two"}
 #' @param greater \code{character} specifying whether \code{"x"} or \code{"y"} is greater for the one-tailed test if \code{tailed = "one"}. Defaults to \code{NULL}
@@ -12,9 +12,9 @@
 #' @author Trent Henderson
 #' @export
 #' @examples
-#' x <- rnorm(100, mean = 95, sd = 0.5)
-#' y <- rnorm(100, mean = 90, sd = 1)
-#' kfold_ttest(x = x, y = y, n = 100, k = 5, tailed = "two")
+#' x <- rnorm(10, mean = 95, sd = 0.5)
+#' y <- rnorm(10, mean = 90, sd = 1)
+#' kfold_ttest(x = x, y = y, n = 10, k = 10, tailed = "two")
 #'
 
 kfold_ttest <- function(x, y, n, k, tailed = c("two", "one"), greater = NULL){
@@ -40,7 +40,7 @@ kfold_ttest <- function(x, y, n, k, tailed = c("two", "one"), greater = NULL){
   }
 
   if(tailed == "one"){
-    if(!greater %in% c("x", "y")){
+    if(is.null(greater) || length(greater) != 1 || !greater %in% c("x", "y")){
       stop("If tailed = 'one', greater must be either 'x' or 'y'")
     }
   }
@@ -57,11 +57,11 @@ kfold_ttest <- function(x, y, n, k, tailed = c("two", "one"), greater = NULL){
     }
   }
 
-  if(sum(d) == 0){
+  if(sum(d, na.rm = TRUE) == 0){
     tmp <- data.frame(statistic = 0, p.value = 1)
     return(tmp)
   } else{
-    statistic <- mean(d, na.rm = TRUE) / sqrt(stats::var(d, na.rm = TRUE) * ((1 / n + (1 / k)) / (1 - 1 / k)))
+    statistic <- mean(d, na.rm = TRUE) / sqrt(stats::var(d, na.rm = TRUE) * (1 / n + (1 / k) / (1 - 1 / k)))
 
     if(tailed == "two"){
       p.value <- 2 * stats::pt(-abs(statistic), n - 1)
