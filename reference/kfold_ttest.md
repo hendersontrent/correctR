@@ -21,7 +21,9 @@ kfold_ttest(x, y, n, k, tailed = c("two", "one"), greater = NULL)
 
 - n:
 
-  `integer` denoting total sample size
+  `integer` denoting the number of resampled results, i.e., the number
+  of paired values in `x` and `y` (usually `length(x)`). This is *not*
+  the dataset sample size
 
 - k:
 
@@ -57,9 +59,9 @@ Trent Henderson
 ## Examples
 
 ``` r
-x <- rnorm(100, mean = 95, sd = 0.5)
-y <- rnorm(100, mean = 90, sd = 1)
-kfold_ttest(x = x, y = y, n = 100, k = 5, tailed = "two")
+x <- rnorm(10, mean = 95, sd = 0.5)
+y <- rnorm(10, mean = 90, sd = 1)
+kfold_ttest(x = x, y = y, n = 10, k = 10, tailed = "two")
 #>   statistic      p.value
-#> 1  8.317003 5.000887e-13
+#> 1  7.087031 5.747836e-05
 ```

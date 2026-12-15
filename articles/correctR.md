@@ -46,17 +46,18 @@ the sample size in this case).
 
 There is an alternate formulation of the random subsampling correction,
 devised in terms of the unbiased estimator $`\rho`$, discussed in Corani
-et al. (2016)[^4] which we implement as `kfold_tttest` in `correctR`:
+et al. (2016)[^4] which we implement as `kfold_ttest` in `correctR`:
 
 ``` math
 t = \frac{\frac{1}{n} \sum_{j=1}^{n}x_{j}}{\sqrt{(\frac{1}{n} + \frac{\rho}{1-\rho})\sigma^{2}}}
 ```
 
-where $`n`$ is the number of resamples and $`\rho = \frac{1}{k}`$ where
-$`k`$ is the number of folds in the $`k`$-fold cross-validation
-procedure. This formulation stems from the fact that Nadeau and Bengio
-(2003) proved there is no unbiased estimator, but it can be approximated
-with $`\rho = \frac{1}{k}`$.
+where $`n`$ is the number of resamples (i.e., the number of paired
+performance values, *not* the dataset sample size) and
+$`\rho = \frac{1}{k}`$ where $`k`$ is the number of folds in the
+$`k`$-fold cross-validation procedure. This formulation stems from the
+fact that Nadeau and Bengio (2003) proved there is no unbiased
+estimator, but it can be approximated with $`\rho = \frac{1}{k}`$.
 
 ### Repeated k-fold cross-validation correction
 
@@ -94,7 +95,12 @@ explicitly searches for them. They are:
 2.  `"values"` — the numerical values of the performance metric (i.e.,
     classification accuracy)
 3.  `"k"` — which fold the values correspond to
-4.  `"r"` — which repeat of the fold the values correspond to
+4.  `"r"` — which repeat of the $`k`$-fold procedure the values
+    correspond to
+
+Each model should have one value for every combination of fold and
+repeat, so here we simulate 5-fold cross-validation repeated 3 times (15
+values per model).
 
 ``` r
 
@@ -107,11 +113,11 @@ y <- stats::rnorm(30, mean = 0.4, sd = 0.1)
 
 # Data for repeated k-fold cross-validation correction
 
-tmp <- data.frame(model = rep(c(1, 2), each = 60),
-                  values = c(stats::rnorm(60, mean = 0.6, sd = 0.1), 
-                             stats::rnorm(60, mean = 0.4, sd = 0.1)),
-                  k = rep(c(1, 1, 2, 2), times = 15),
-                  r = rep(c(1, 2), times = 30))
+tmp <- data.frame(model = rep(c(1, 2), each = 15),
+                  values = c(stats::rnorm(15, mean = 0.6, sd = 0.1),
+                             stats::rnorm(15, mean = 0.4, sd = 0.1)),
+                  k = rep(rep(1:5, times = 3), times = 2),
+                  r = rep(rep(1:3, each = 5), times = 2))
 ```
 
 ## Package functionality
@@ -121,8 +127,8 @@ We can fit all the corrections in one-line functions:
 ``` r
 
 rss <- resampled_ttest(x = x, y = y, n = 30, n1 = 80, n2 = 20)
-kcv <- kfold_ttest(x = x, y = y, n = 100, k = 30)
-rkcv <- repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 2, r = 2)
+kcv <- kfold_ttest(x = x, y = y, n = 30, k = 30)
+rkcv <- repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3)
 ```
 
 All the functions return a `data.frame` with two named columns:
@@ -155,10 +161,10 @@ resampled_ttest(x = x, y = y, n = 30, n1 = 80, n2 = 20,
 
 ``` r
 
-kfold_ttest(x = x, y = y, n = 100, k = 30, 
+kfold_ttest(x = x, y = y, n = 30, k = 30,
             tailed = "one", greater = "x")
 ##   statistic      p.value
-## 1  6.052149 1.281991e-08
+## 1  4.920576 1.581608e-05
 ```
 
 In the case of `repkfold_ttest`, since we have a data frame, we need to
@@ -167,10 +173,10 @@ we expect to demonstrate greater values, such as:
 
 ``` r
 
-repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 2, r = 2, 
+repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3,
                tailed = "one", greater = 1)
 ##   statistic    p.value
-## 1   1.97102 0.07165217
+## 1  2.305528 0.01848035
 ```
 
 [^1]: Nadeau, C., and Bengio, Y. Inference for the Generalization Error.

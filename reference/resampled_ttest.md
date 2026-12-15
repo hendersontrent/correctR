@@ -65,5 +65,5 @@ x <- rnorm(100, mean = 95, sd = 0.5)
 y <- rnorm(100, mean = 90, sd = 1)
 resampled_ttest(x = x, y = y, n = 100, n1 = 80, n2 = 20, tailed = "two")
 #>   statistic      p.value
-#> 1  8.679078 8.245515e-14
+#> 1   8.81248 4.234474e-14
 ```

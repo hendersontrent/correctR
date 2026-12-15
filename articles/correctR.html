@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">correctR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@
                         <h4 data-toc-skip class="author">Trent
 Henderson</h4>
             
-            <h4 data-toc-skip class="date">2026-12-14</h4>
+            <h4 data-toc-skip class="date">2026-12-15</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/hendersontrent/correctR/blob/main/vignettes/correctR.Rmd" class="external-link"><code>vignettes/correctR.Rmd</code></a></small>
       <div class="d-none name"><code>correctR.Rmd</code></div>
@@ -134,13 +134,14 @@ correction, devised in terms of the unbiased estimator
 discussed in Corani et al. (2016)<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;Corani, G., Benavoli, A., Demsar, J., Mangili, F., and
 Zaffalon, M. Statistical comparison of classifiers through Bayesian
 hierarchical modelling. Machine Learning, 106, (2017).&lt;/p&gt;"><sup>4</sup></a> which we implement as
-<code>kfold_tttest</code> in <code>correctR</code>:</p>
+<code>kfold_ttest</code> in <code>correctR</code>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>j</mi></msub></mrow><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>+</mo><mfrac><mi>ρ</mi><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo stretchy="false" form="postfix">)</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">
 t = \frac{\frac{1}{n} \sum_{j=1}^{n}x_{j}}{\sqrt{(\frac{1}{n} + \frac{\rho}{1-\rho})\sigma^{2}}}
 </annotation></semantics></math></p>
 <p>where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-is the number of resamples and
+is the number of resamples (i.e., the number of paired performance
+values, <em>not</em> the dataset sample size) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mn>1</mn><mi>k</mi></mfrac></mrow><annotation encoding="application/x-tex">\rho = \frac{1}{k}</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
@@ -203,9 +204,13 @@ metric (i.e., classification accuracy)</li>
 <li>
 <code>"k"</code> — which fold the values correspond to</li>
 <li>
-<code>"r"</code> — which repeat of the fold the values correspond
-to</li>
+<code>"r"</code> — which repeat of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-fold
+procedure the values correspond to</li>
 </ol>
+<p>Each model should have one value for every combination of fold and
+repeat, so here we simulate 5-fold cross-validation repeated 3 times (15
+values per model).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span> <span class="co"># For reproducibility</span></span>
 <span></span>
@@ -216,11 +221,11 @@ to</li>
 <span></span>
 <span><span class="co"># Data for repeated k-fold cross-validation correction</span></span>
 <span></span>
-<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>,</span>
-<span>                  values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, mean <span class="op">=</span> <span class="fl">0.6</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, </span>
-<span>                             <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>,</span>
-<span>                  r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>,</span>
+<span>                  values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">15</span>, mean <span class="op">=</span> <span class="fl">0.6</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>                             <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">15</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, times <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                  r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="package-functionality">Package functionality<a class="anchor" aria-label="anchor" href="#package-functionality"></a>
@@ -228,8 +233,8 @@ to</li>
 <p>We can fit all the corrections in one-line functions:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rss</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resampled_ttest.html">resampled_ttest</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, n <span class="op">=</span> <span class="fl">30</span>, n1 <span class="op">=</span> <span class="fl">80</span>, n2 <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
-<span><span class="va">kcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kfold_ttest.html">kfold_ttest</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, n <span class="op">=</span> <span class="fl">100</span>, k <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
-<span><span class="va">rkcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repkfold_ttest.html">repkfold_ttest</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tmp</span>, n1 <span class="op">=</span> <span class="fl">80</span>, n2 <span class="op">=</span> <span class="fl">20</span>, k <span class="op">=</span> <span class="fl">2</span>, r <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">kcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kfold_ttest.html">kfold_ttest</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, n <span class="op">=</span> <span class="fl">30</span>, k <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">rkcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repkfold_ttest.html">repkfold_ttest</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tmp</span>, n1 <span class="op">=</span> <span class="fl">80</span>, n2 <span class="op">=</span> <span class="fl">20</span>, k <span class="op">=</span> <span class="fl">5</span>, r <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p>All the functions return a <code>data.frame</code> with two named
 columns: <code>"statistic"</code> (the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-statistic)
@@ -258,19 +263,19 @@ such as:</p>
 <span><span class="co">##   statistic    p.value</span></span>
 <span><span class="co">## 1  2.407318 0.01132991</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/kfold_ttest.html">kfold_ttest</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, n <span class="op">=</span> <span class="fl">100</span>, k <span class="op">=</span> <span class="fl">30</span>, </span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/kfold_ttest.html">kfold_ttest</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, n <span class="op">=</span> <span class="fl">30</span>, k <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>            tailed <span class="op">=</span> <span class="st">"one"</span>, greater <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span>
 <span><span class="co">##   statistic      p.value</span></span>
-<span><span class="co">## 1  6.052149 1.281991e-08</span></span></code></pre></div>
+<span><span class="co">## 1  4.920576 1.581608e-05</span></span></code></pre></div>
 <p>In the case of <code>repkfold_ttest</code>, since we have a data
 frame, we need to pass in the value in the <code>model</code> column
 which corresponds to the model we expect to demonstrate greater values,
 such as:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/repkfold_ttest.html">repkfold_ttest</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tmp</span>, n1 <span class="op">=</span> <span class="fl">80</span>, n2 <span class="op">=</span> <span class="fl">20</span>, k <span class="op">=</span> <span class="fl">2</span>, r <span class="op">=</span> <span class="fl">2</span>, </span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/repkfold_ttest.html">repkfold_ttest</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tmp</span>, n1 <span class="op">=</span> <span class="fl">80</span>, n2 <span class="op">=</span> <span class="fl">20</span>, k <span class="op">=</span> <span class="fl">5</span>, r <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>               tailed <span class="op">=</span> <span class="st">"one"</span>, greater <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">##   statistic    p.value</span></span>
-<span><span class="co">## 1   1.97102 0.07165217</span></span></code></pre></div>
+<span><span class="co">## 1  2.305528 0.01848035</span></span></code></pre></div>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

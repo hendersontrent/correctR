@@ -1,3 +1,4 @@
-# Corrections For Correlated Test Statistics
+# Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
 
-Corrections For Correlated Test Statistics
+Corrected Test Statistics for Comparing Machine Learning Models on
+Correlated Samples

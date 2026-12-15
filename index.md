@@ -2,9 +2,6 @@
 
 ![correctR logo](reference/figures/correctR.png)
 
-[![DOI](https://zenodo.org/badge/578642033.svg)](https://zenodo.org/badge/latestdoi/578642033)
-[![License:
-MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/hendersontrent/correctR/blob/main/LICENSE.md)
 [![Documentation](https://img.shields.io/badge/docs-pkgdown-blue)](https://hendersontrent.github.io/correctR/)
 [![CRAN
 version](https://www.r-pkg.org/badges/version/correctR)](https://cran.r-project.org/package=correctR)
@@ -95,11 +92,3 @@ and, for the repeated $`k`$-fold correction:
 > Algorithms](https://doi.org/10.1007/978-3-540-24775-3_3). *Advances in
 > Knowledge Discovery and Data Mining (PAKDD 2004)*, Lecture Notes in
 > Computer Science **3056** (2004).
-
-The software is archived on Zenodo:
-[10.5281/zenodo.7445136](https://doi.org/10.5281/zenodo.7445136).
-
-## License
-
-*correctR* is licensed under the [MIT
-License](https://hendersontrent.github.io/correctR/LICENSE.md).
