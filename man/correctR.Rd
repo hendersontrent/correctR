@@ -6,6 +6,3 @@
 \description{
 Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
 }
-\details{
-"_PACKAGE"
-}

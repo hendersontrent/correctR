@@ -1,5 +1,4 @@
-#'
-#' "_PACKAGE"
+"_PACKAGE"
 #' @name correctR
 #' @title Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
 #'
