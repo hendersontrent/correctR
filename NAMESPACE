@@ -3,7 +3,5 @@
 export(kfold_ttest)
 export(repkfold_ttest)
 export(resampled_ttest)
-importFrom(stats,
-  pt,
-  var
-)
+importFrom(stats,pt)
+importFrom(stats,var)

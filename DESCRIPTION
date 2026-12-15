@@ -28,3 +28,4 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://hendersontrent.github.io/correctR/
 Config/roxygen2/version: 8.1.1
+RoxygenNote: 7.3.3

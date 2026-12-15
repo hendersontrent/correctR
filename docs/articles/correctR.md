@@ -1,7 +1,6 @@
 # Introduction to correctR
 
 ``` r
-
 library(correctR)
 ```
 
@@ -32,6 +31,7 @@ Nadeau and Bengio (2003) proposed a solution (which we implement as
 `resampled_ttest` in `correctR`) in the form of:
 
 ``` math
+
 t = \frac{\frac{1}{n} \sum_{j=1}^{n}x_{j}}{\sqrt{(\frac{1}{n} + \frac{n_{2}}{n_{1}})\sigma^{2}}}
 ```
 
@@ -49,6 +49,7 @@ devised in terms of the unbiased estimator $`\rho`$, discussed in Corani
 et al. (2016)[^4] which we implement as `kfold_ttest` in `correctR`:
 
 ``` math
+
 t = \frac{\frac{1}{n} \sum_{j=1}^{n}x_{j}}{\sqrt{(\frac{1}{n} + \frac{\rho}{1-\rho})\sigma^{2}}}
 ```
 
@@ -67,6 +68,7 @@ Frank (2004) present a nice representation of the corrected test for
 this case which we implement as `repkfold_ttest` in `correctR`:
 
 ``` math
+
 t = \frac{\frac{1}{k \cdot r} \sum_{i=1}^{k} \sum_{j=1}^{r} x_{ij}}{\sqrt{(\frac{1}{k \cdot r} + \frac{n_{2}}{n_{1}})\sigma^{2}}}
 ```
 
@@ -103,7 +105,6 @@ repeat, so here we simulate 5-fold cross-validation repeated 3 times (15
 values per model).
 
 ``` r
-
 set.seed(123) # For reproducibility
 
 # Data for random subsampling and k-fold cross-validation corrections
@@ -125,7 +126,6 @@ tmp <- data.frame(model = rep(c(1, 2), each = 15),
 We can fit all the corrections in one-line functions:
 
 ``` r
-
 rss <- resampled_ttest(x = x, y = y, n = 30, n1 = 80, n2 = 20)
 kcv <- kfold_ttest(x = x, y = y, n = 30, k = 30)
 rkcv <- repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3)
@@ -137,7 +137,6 @@ $`p`$-value), meaning they can be easily integrated into complex machine
 pipelines. Here is an example for `resampled_ttest`:
 
 ``` r
-
 print(rss)
 ##   statistic    p.value
 ## 1  2.407318 0.02265982
@@ -152,7 +151,6 @@ setting `greater = "x"` if we expect $`x > y`$, or `greater = "y"` if we
 expect $`y > x`$, such as:
 
 ``` r
-
 resampled_ttest(x = x, y = y, n = 30, n1 = 80, n2 = 20, 
                 tailed = "one", greater = "x")
 ##   statistic    p.value
@@ -160,7 +158,6 @@ resampled_ttest(x = x, y = y, n = 30, n1 = 80, n2 = 20,
 ```
 
 ``` r
-
 kfold_ttest(x = x, y = y, n = 30, k = 30,
             tailed = "one", greater = "x")
 ##   statistic      p.value
@@ -172,7 +169,6 @@ pass in the value in the `model` column which corresponds to the model
 we expect to demonstrate greater values, such as:
 
 ``` r
-
 repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3,
                tailed = "one", greater = 1)
 ##   statistic    p.value
