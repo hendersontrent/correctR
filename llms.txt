@@ -16,10 +16,11 @@ $`k`$-fold cross-validation, or repeated $`k`$-fold cross-validation.
 These methods give several values per model, which is useful for
 estimating error and generalizability, but the values are correlated, so
 a standard $`t`$-test underestimates the variance and inflates the Type
-I error ([Dietterich, 1998](https://pubmed.ncbi.nlm.nih.gov/9744903/)).
-*correctR* implements corrections for this problem proposed by [Nadeau
-and Bengio (2003)](https://doi.org/10.1023/A:1024068626366), including
-the repeated $`k`$-fold form presented by [Bouckaert and Frank
+I error ([Dietterich,
+1998](https://doi.org/10.1162/089976698300017197)). *correctR*
+implements corrections for this problem proposed by [Nadeau and Bengio
+(2003)](https://doi.org/10.1023/A:1024068626366), including the repeated
+$`k`$-fold form presented by [Bouckaert and Frank
 (2004)](https://doi.org/10.1007/978-3-540-24775-3_3). Currently, only
 comparisons of two models are supported.
 
