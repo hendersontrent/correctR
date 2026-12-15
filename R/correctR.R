@@ -1,10 +1,8 @@
-#'
-#' @docType package
-#' @aliases correctR-package
+"_PACKAGE"
 #' @name correctR
-#' @title Corrections For Correlated Test Statistics
+#' @title Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
 #'
-#' @description Corrections For Correlated Test Statistics
+#' @description Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
 #'
 #' @importFrom stats var pt
 NULL

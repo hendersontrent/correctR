@@ -1,25 +1,27 @@
 #' Compute correlated t-statistic and p-value for repeated k-fold cross-validated results
 #' @importFrom stats var pt
-#' @param data \code{data.frame} of values for model A and model B over repeated k-fold cross-validation. Four named columns are expected: \code{"model"}, \code{"values"}, \code{"k"}, and \code{"k"}
+#' @param data \code{data.frame} of values for model A and model B over repeated k-fold cross-validation. Four named columns are expected: \code{"model"}, \code{"values"}, \code{"k"}, and \code{"r"}
 #' @param n1 \code{integer} denoting train set size
 #' @param n2 \code{integer} denoting test set size
 #' @param k \code{integer} denoting number of folds used in k-fold
-#' @param r \code{integer} denoting number of repeats per fold
+#' @param r \code{integer} denoting number of repeats of the k-fold procedure
 #' @param tailed \code{character} denoting whether to perform a two-tailed or one-tailed test. Can be one of \code{"two"} or \code{"one"}. Defaults to \code{"two"}
 #' @param greater value specifying which value in the \code{"model"} column is greater for the one-tailed test if \code{tailed = "one"}. Defaults to \code{NULL}
+#' @details Values are paired across the two models within each combination of \code{"k"} and \code{"r"}. For the two-tailed test, differences are taken as the first minus the second model label in sorted order (factor level order for factors), so the result does not depend on the row order of \code{data}.
 #' @return \code{data.frame} containing the test statistic and p-value
 #' @references Nadeau, C., and Bengio, Y. Inference for the Generalization Error. Machine Learning 52, (2003).
 #' @references Bouckaert, R. R., and Frank, E. Evaluating the Replicability of Significance Tests for Comparing Learning Algorithms. Advances in Knowledge Discovery and Data Mining. PAKDD 2004. Lecture Notes in Computer Science, 3056, (2004).
 #' @author Trent Henderson
 #' @export
 #' @examples
-#' tmp <- data.frame(model = rep(c(1, 2), each = 60),
-#'   values = c(stats::rnorm(60, mean = 0.6, sd = 0.1),
-#'   stats::rnorm(60, mean = 0.4, sd = 0.1)),
-#'   k = rep(c(1, 1, 2, 2), times = 15),
-#'   r = rep(c(1, 2), times = 30))
+#' # One value per model for each of 5 folds x 3 repeats
+#' tmp <- data.frame(model = rep(c(1, 2), each = 15),
+#'   values = c(stats::rnorm(15, mean = 0.6, sd = 0.1),
+#'   stats::rnorm(15, mean = 0.4, sd = 0.1)),
+#'   k = rep(rep(1:5, times = 3), times = 2),
+#'   r = rep(rep(1:3, each = 5), times = 2))
 #'
-#' repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 2, r = 2, tailed = "two")
+#' repkfold_ttest(data = tmp, n1 = 80, n2 = 20, k = 5, r = 3, tailed = "two")
 #'
 
 repkfold_ttest <- function(data, n1, n2, k, r, tailed = c("two", "one"), greater = NULL){
@@ -47,49 +49,52 @@ repkfold_ttest <- function(data, n1, n2, k, r, tailed = c("two", "one"), greater
   }
 
   if(tailed == "one"){
-    if(!greater %in% unique(data$model)){
+    if(is.null(greater) || length(greater) != 1 || !greater %in% unique(data$model)){
       stop("greater must correspond to a value in the 'model' column of data")
     }
   }
 
   #--------- Calculations ---------
 
+  # Fix the direction of the differences once for the whole dataset so that
+  # results do not depend on the row order of data
+
   if(tailed == "two"){
-
-    d <- c()
-
-    for(i in 1:k){
-      for(j in 1:r){
-        x <- data[data$k == i, ]
-        x <- x[x$r == j, ]
-        d <- append(d, x[x$model == unique(x$model)[1], c("values")] - x[x$model == unique(x$model)[2], c("values")])
-      }
-    }
-    if(sum(d) == 0){
-      tmp <- data.frame(statistic = 0, p.value = 1)
-      return(tmp)
-    } else{
-      statistic <- mean(d, na.rm = TRUE) / sqrt(stats::var(d, na.rm = TRUE) * ((1 / (k * r)) + (n2 / n1)))
-      p.value <- 2 * stats::pt(-abs(statistic), (k * r) - 1)
-    }
-
+    models <- sort(unique(data$model))
+    first <- models[1]
+    second <- models[2]
   } else{
+    first <- greater
+    second <- setdiff(unique(data$model), greater)
+  }
 
-    d <- c()
+  # Pair values within each fold-repeat combination present in the data
 
-    for(i in 1:k){
-      for(j in 1:r){
-        x <- data[data$k == i, ]
-        x <- x[x$r == j, ]
-        d <- append(d, x[x$model == greater, c("values")] - x[x$model != greater, c("values")])
-      }
+  cells <- unique(data[, c("k", "r")])
+  d <- c()
+
+  for(i in seq_len(nrow(cells))){
+    x <- data[which(data$k == cells$k[i] & data$r == cells$r[i]), ]
+    a <- x$values[x$model == first]
+    b <- x$values[x$model == second]
+
+    if(length(a) != length(b)){
+      stop(paste0("Both models should have the same number of values for each combination of 'k' and 'r'. Found ",
+                  length(a), " and ", length(b), " values for k = ", cells$k[i], ", r = ", cells$r[i], "."))
     }
 
-    if(sum(d) == 0){
-      tmp <- data.frame(statistic = 0, p.value = 1)
-      return(tmp)
+    d <- append(d, a - b)
+  }
+
+  if(sum(d, na.rm = TRUE) == 0){
+    tmp <- data.frame(statistic = 0, p.value = 1)
+    return(tmp)
+  } else{
+    statistic <- mean(d, na.rm = TRUE) / sqrt(stats::var(d, na.rm = TRUE) * ((1 / (k * r)) + (n2 / n1)))
+
+    if(tailed == "two"){
+      p.value <- 2 * stats::pt(-abs(statistic), (k * r) - 1)
     } else{
-      statistic <- mean(d, na.rm = TRUE) / sqrt(stats::var(d, na.rm = TRUE) * ((1 / (k * r)) + (n2 / n1)))
       p.value <- 1 - stats::pt(statistic, (k * r) - 1)
     }
   }

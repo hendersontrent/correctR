@@ -11,7 +11,7 @@ kfold_ttest(x, y, n, k, tailed = c("two", "one"), greater = NULL)
 
 \item{y}{\code{numeric} vector of values for model B}
 
-\item{n}{\code{integer} denoting total sample size}
+\item{n}{\code{integer} denoting the number of resampled results, i.e., the number of paired values in \code{x} and \code{y} (usually \code{length(x)}). This is \emph{not} the dataset sample size}
 
 \item{k}{\code{integer} denoting number of folds used in k-fold}
 
@@ -26,9 +26,9 @@ kfold_ttest(x, y, n, k, tailed = c("two", "one"), greater = NULL)
 Compute correlated t-statistic and p-value for k-fold cross-validated results
 }
 \examples{
-x <- rnorm(100, mean = 95, sd = 0.5)
-y <- rnorm(100, mean = 90, sd = 1)
-kfold_ttest(x = x, y = y, n = 100, k = 5, tailed = "two")
+x <- rnorm(10, mean = 95, sd = 0.5)
+y <- rnorm(10, mean = 90, sd = 1)
+kfold_ttest(x = x, y = y, n = 10, k = 10, tailed = "two")
 
 }
 \references{

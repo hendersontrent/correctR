@@ -1,12 +1,12 @@
 Package: correctR
 Type: Package
 Title: Corrected Test Statistics for Comparing Machine Learning Models on Correlated Samples
-Version: 0.3.1
-Date: 2025-02-05
+Version: 0.4.0
+Date: 2026-12-15
 Authors@R: c(
-  person("Trent", "Henderson", email = "then6675@uni.sydney.edu.au", role = c("cre", "aut"))
+  person("Trent", "Henderson", email = "trent.henderson1@outlook.com", role = c("cre", "aut"))
   )
-Maintainer: Trent Henderson <then6675@uni.sydney.edu.au>
+Maintainer: Trent Henderson <trent.henderson1@outlook.com>
 Description: Calculate a set of corrected test statistics for cases when samples
     are not independent, such as when classification accuracy values are obtained
     over resamples or through k-fold cross-validation, as proposed by Nadeau and Bengio (2003) <doi:10.1023/A:1024068626366> 
@@ -24,7 +24,7 @@ Suggests:
     rmarkdown,
     pkgdown,
     testthat (>= 3.0.0)
-RoxygenNote: 7.2.3
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://hendersontrent.github.io/correctR/
+Config/roxygen2/version: 8.1.1
